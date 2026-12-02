@@ -1,0 +1,38 @@
+node_modules/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+*.log
+vite*.log
+*.bat
+.env*
+!.env.example
+
+# Fichier de configuration opencode (contient des clés API)
+opencode.json
+
+# Scripts et fichiers contenant des secrets / tokens
+scripts/run-schema.mjs
+scripts/apply-rls-fix.mjs
+api/run-migration.mjs
+Key Supabase.txt
+AUDIT-SITE.md
+
+# Dossiers et fichiers locaux / temporaires / archives de release
+releases/
+chrome/
+temp_extract/
+temp_donate.txt
+NUL
+.vite/
+.freebuff/
+supabase/.temp/
+*.zip
+*.tar.gz
+
+# Workflows GitHub Actions (nécessite le scope 'workflow' sur le PAT pour pousser)
+.github/workflows/
+
+

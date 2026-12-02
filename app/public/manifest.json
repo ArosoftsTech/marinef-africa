@@ -1,0 +1,27 @@
+{
+  "name": "Marine Foundation Africa",
+  "short_name": "Marinef Africa",
+  "description": "Marine Foundation Global Africa — Pacific Era For Ocean Civilizations. Portail d'impact, éducation et finance solidaire.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0D2B45",
+  "theme_color": "#C9A84C",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "finance", "environment", "charity"],
+  "lang": "fr-FR",
+  "scope": "/"
+}

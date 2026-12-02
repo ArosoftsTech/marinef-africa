@@ -1,0 +1,10 @@
+{
+  "name": "Marine Foundation Global - Africa",
+  "description": "Portail officiel de la Marine Foundation Global – Afrique. Unissant les cinq océans pour l’éducation, l’excellence et l’autonomisation des femmes en Côte d’Ivoire et en Afrique.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

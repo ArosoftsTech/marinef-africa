@@ -1,0 +1,26 @@
+# Marine Foundation Africa — https://marinef-africa.org
+# robots.txt généré pour la version NOWPayments uniquement.
+
+User-agent: *
+Allow: /
+
+# Espaces privés : administration, espace membre, paiements et API
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /portal
+Disallow: /api/
+Disallow: /auth
+
+# Fichiers techniques
+Disallow: /version.json
+Disallow: /sw.js
+
+# Plan du site (à activer si un sitemap.xml est publié)
+# Sitemap: https://marinef-africa.org/sitemap.xml
+
+# Robots d'indexation : accès complet au site public
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /

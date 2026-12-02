@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="app-version" content="dev" />
+    <link rel="icon" type="image/svg+xml" href="/logo Marinf icon bleu.svg" />
+    <link rel="apple-touch-icon" href="/logo Marinf icon bleu.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#C9A84C" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <title>Marine Foundation Africa</title>
+    <meta http-equiv="Content-Security-Policy" content="
+      default-src 'self';
+      script-src 'self' 'unsafe-inline' blob: https://translate.google.com https://translate.googleapis.com https://www.google.com;
+      style-src 'self' 'unsafe-inline' blob: data: https://fonts.googleapis.com;
+      img-src 'self' https://eucsoooaannqhmizycqn.supabase.co https://images.unsplash.com https://raw.githubusercontent.com https://*.basemaps.cartocdn.com https://*.tile.openstreetmap.org https://server.arcgisonline.com data: blob:;
+      connect-src 'self' https://api.marinef-africa.org https://eucsoooaannqhmizycqn.supabase.co wss://eucsoooaannqhmizycqn.supabase.co https://raw.githubusercontent.com https://translate.google.com https://translate.googleapis.com https://www.google.com;
+      font-src 'self' https://fonts.gstatic.com data:;
+      frame-src 'self' https://translate.google.com https://www.google.com;
+      worker-src 'self' blob:;
+      media-src 'self' blob:;
+      object-src 'none';
+      base-uri 'self';
+      form-action 'self';
+      upgrade-insecure-requests;
+    " />
+  </head>
+  <body>
+    <!-- Google Translate Widget — hidden off-screen, used for programmatic translation -->
+    <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></div>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // ─── Service Worker : mise à jour automatique ──────────────────────
+      // Stratégie :
+      //  1. On enregistre sw.js avec updateViaCache:'none' (HTTP cache ignoré).
+      //  2. On vérifie les mises à jour au chargement, toutes les heures
+      //     et à chaque retour sur l'onglet (visibilitychange).
+      //  3. Quand le SW prend le contrôle (controllerchange), on recharge
+      //     la page SAUF si l'utilisateur est en train de remplir un formulaire
+      //     (présence de champs non-vides ou fichiers sélectionnés) : dans ce
+      //     cas, une bannière « Nouvelle version disponible » s'affiche.
+      // ──────────────────────────────────────────────────────────────────────
+      (function () {
+        if (!('serviceWorker' in navigator)) return;
+
+        let swRegistration = null;
+        let updatePending  = false;
+        let reloading      = false;
+
+        // ── Détecte si l'utilisateur est en cours de saisie ──
+        function hasUnsavedInput() {
+          const inputs = document.querySelectorAll('input, textarea, select');
+          for (const el of inputs) {
+            if (el.type === 'file' && el.files && el.files.length > 0) return true;
+            if (el.type === 'checkbox' || el.type === 'radio') continue;
+            if (el.value && el.value !== el.defaultValue) return true;
+          }
+          return false;
+        }
+
+        // ── Affiche la bannière de mise à jour ──
+        function showUpdateBanner() {
+          if (document.getElementById('sw-update-banner')) return;
+          const banner = document.createElement('div');
+          banner.id = 'sw-update-banner';
+          banner.setAttribute('role', 'alert');
+          banner.setAttribute('aria-live', 'polite');
+          banner.style.cssText = [
+            'position:fixed', 'bottom:1rem', 'left:50%', 'transform:translateX(-50%)',
+            'z-index:99999', 'display:flex', 'align-items:center', 'gap:0.75rem',
+            'padding:0.75rem 1.25rem', 'border-radius:8px',
+            'background:#0B2545', 'color:#fff',
+            'font-family:system-ui,sans-serif', 'font-size:0.875rem',
+            'box-shadow:0 4px 24px rgba(0,0,0,0.25)',
+            'border:1px solid #C9A84C',
+          ].join(';');
+          banner.innerHTML = [
+            '<span>🚀 Nouvelle version disponible</span>',
+            '<button id="sw-update-btn" style="',
+              'padding:0.35rem 1rem;border-radius:6px;border:none;cursor:pointer;',
+              'background:#C9A84C;color:#0B2545;font-weight:700;font-size:0.875rem;',
+            '">Actualiser</button>',
+            '<button id="sw-dismiss-btn" aria-label="Fermer" style="',
+              'background:none;border:none;cursor:pointer;color:#aaa;font-size:1.1rem;padding:0 0.25rem;',
+            '">✕</button>',
+          ].join('');
+          document.body.appendChild(banner);
+
+          document.getElementById('sw-update-btn').addEventListener('click', () => {
+            reloading = true;
+            window.location.reload();
+          });
+          document.getElementById('sw-dismiss-btn').addEventListener('click', () => {
+            banner.remove();
+          });
+        }
+
+        // ── Gère l'arrivée d'un nouveau SW au contrôle ──
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (reloading) return;
+          // Si saisie en cours → bannière ; sinon → rechargement immédiat
+          if (hasUnsavedInput()) {
+            updatePending = true;
+            showUpdateBanner();
+          } else {
+            reloading = true;
+            window.location.reload();
+          }
+        });
+
+        // ── Enregistrement et première vérification ──
+        window.addEventListener('load', () => {
+          navigator.serviceWorker
+            .register('/sw.js', { updateViaCache: 'none' })
+            .then((reg) => {
+              swRegistration = reg;
+              // Vérification immédiate après enregistrement
+              reg.update().catch(() => {});
+            })
+            .catch((err) => console.warn('[SW] Registration failed:', err));
+        });
+
+        // ── Vérification périodique toutes les heures ──
+        setInterval(() => {
+          if (swRegistration) swRegistration.update().catch(() => {});
+        }, 60 * 60 * 1000);
+
+        // ── Vérification au retour sur l'onglet ──
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && swRegistration) {
+            swRegistration.update().catch(() => {});
+            // Si une mise à jour était en attente et que le formulaire a été
+            // soumis entre-temps (champs vides de nouveau), recharger.
+            if (updatePending && !hasUnsavedInput()) {
+              reloading = true;
+              window.location.reload();
+            }
+          }
+        });
+      })();
+    </script>
+
+    <!-- Google Translate Initialization -->
+    <script type="text/javascript">
+      function googleTranslateElementInit() {
+        new google.translate.TranslateElement({
+          pageLanguage: 'fr',
+          includedLanguages: 'fr,en,pt,es,ar,ru,ja,he,ko',
+          layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+          autoDisplay: false,
+          multilanguagePage: true
+        }, 'google_translate_element');
+      }
+    </script>
+    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  </body>
+</html>
+

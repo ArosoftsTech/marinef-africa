@@ -1,0 +1,108 @@
+# ======================================================
+# Marine Foundation Africa — Apache / LiteSpeed (cPanel)
+# ======================================================
+# Règles de cache :
+#   - index.html, sw.js, version.json, manifest.json, robots.txt :
+#     jamais mis en cache (sinon l'ancienne version reste affichée) ;
+#   - fichiers hachés de /assets/ : cache long et immuable ;
+#   - images et polices : cache modéré.
+# ======================================================
+
+DirectoryIndex index.html
+
+# Force l'encodage UTF-8 par défaut
+AddDefaultCharset UTF-8
+
+# ======================================================
+# Réécriture SPA — toutes les routes vers index.html
+# ======================================================
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Ne jamais réécrire les appels API (si /api est servi par ce domaine)
+  RewriteCond %{REQUEST_URI} !^/api/
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.html [QSA,L]
+</IfModule>
+
+# ======================================================
+# Compression (GZIP)
+# ======================================================
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html
+  AddOutputFilterByType DEFLATE text/css
+  AddOutputFilterByType DEFLATE text/javascript
+  AddOutputFilterByType DEFLATE application/javascript
+  AddOutputFilterByType DEFLATE application/json
+  AddOutputFilterByType DEFLATE application/manifest+json
+  AddOutputFilterByType DEFLATE image/svg+xml
+  AddOutputFilterByType DEFLATE application/xml
+  AddOutputFilterByType DEFLATE text/xml
+  AddOutputFilterByType DEFLATE application/font-woff
+  AddOutputFilterByType DEFLATE font/woff
+  AddOutputFilterByType DEFLATE font/woff2
+</IfModule>
+
+# ======================================================
+# En-têtes de sécurité et de cache
+# ======================================================
+<IfModule mod_headers.c>
+  # HSTS — 1 an, sous-domaines inclus
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=(self), payment=()"
+
+  # ---- Fichiers d'entrée : jamais de cache ----
+  <FilesMatch "^(index\.html|sw\.js|version\.json|manifest\.json|robots\.txt|sitemap\.xml)$">
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+    # LiteSpeed : empêche aussi le cache serveur de servir une vieille page
+    Header set X-LiteSpeed-Cache-Control "no-cache"
+  </FilesMatch>
+
+  # ---- Assets hachés (nom avec empreinte) : 1 an immuable ----
+  <FilesMatch "^.+-[A-Za-z0-9_-]{6,}\.(js|mjs|css)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # ---- Images et polices : 7 jours ----
+  <FilesMatch "\.(png|jpg|jpeg|gif|webp|avif|ico|svg|woff|woff2|ttf|otf)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
+
+# ======================================================
+# Types MIME
+# ======================================================
+<IfModule mod_mime.c>
+  AddType application/javascript .js .mjs
+  AddType text/css .css
+  AddType image/svg+xml .svg .svgz
+  AddType application/json .json
+  AddType application/manifest+json .webmanifest
+  AddType font/woff .woff
+  AddType font/woff2 .woff2
+</IfModule>
+
+# ======================================================
+# Sécurité du système de fichiers
+# ======================================================
+Options -Indexes
+
+# Interdit l'accès aux fichiers cachés (.env, .git, etc.), sauf .htaccess
+<FilesMatch "^\.(?!htaccess$)">
+  Order allow,deny
+  Deny from all
+</FilesMatch>
+
+# Interdit l'accès aux sauvegardes et fichiers de configuration sensibles
+<FilesMatch "\.(env|bak|old|orig|sql|log|ini|sh|zip)$">
+  Order allow,deny
+  Deny from all
+</FilesMatch>

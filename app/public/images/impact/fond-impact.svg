@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1400" width="2400" height="1400">
+  <defs>
+    <linearGradient id="oceanGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#08192F"/>
+      <stop offset="40%" stop-color="#0B2545"/>
+      <stop offset="80%" stop-color="#0D2B45"/>
+      <stop offset="100%" stop-color="#08192F"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="#C9A84C" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#08192F" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="2400" height="1400" fill="url(#oceanGrad)"/>
+  <rect width="2400" height="1400" fill="url(#sunGlow)"/>
+  <path d="M0,800 Q600,750 1200,800 T2400,800 L2400,1400 L0,1400 Z" fill="#071524" opacity="0.3"/>
+  <text x="1200" y="700" text-anchor="middle" fill="#C9A84C" opacity="0.25" font-family="sans-serif" font-size="44" font-weight="600">FOND IMPACT — Remplacer par fond-impact.webp</text>
+  <text x="1200" y="760" text-anchor="middle" fill="#E3E9F2" opacity="0.18" font-family="sans-serif" font-size="24">2400 × 1400 min · Paysage marin / littoral africain</text>
+</svg>
+

@@ -1,0 +1,12 @@
+{
+  "name": "marine-afrique-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install --prefix app && npm install --prefix api",
+    "dev:app": "npm run dev --prefix app",
+    "build:app": "npm run build --prefix app",
+    "start:app": "node app/server.js",
+    "start:api": "node api/server.js"
+  }
+}
